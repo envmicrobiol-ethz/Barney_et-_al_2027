@@ -1,0 +1,87 @@
+---
+title: "13C Interpolation"
+---
+
+```{r setup, include=FALSE}
+library(dplyr)
+library(stringr)
+
+# Expected input table inside the repository containing measured delta-13C values
+# across core depths (columns: sample, site, depth, delta_13C) :)
+input_13c_path <- file.path("data", "13C.csv") #also defined below
+delta_13C <- read.csv(input_13c_path, header = TRUE, stringsAsFactors = FALSE)
+```
+
+# Interpolated 13C for missing increments
+## Salwideli
+```{r}
+# Salwideli (SA): monotone Hermite spline interpolation across measured depths
+# (50, 150, 200, 300, 400 cm) onto target depths (25 to 425 cm by 50 cm)
+S_measured_13C <- data.frame(
+  site = "SA",
+  depth = c(50, 150, 200, 300, 400),
+  delta_13C = c(-26.4, -29.5, -27.7, -26.6, -25.6)
+)
+
+S_spline_13C <- splinefun(
+  x = S_measured_13C$depth,
+  y = S_measured_13C$delta_13C,
+  method = "monoH.FC"
+)
+
+S_target_depths <- seq(25, 425, by = 50)
+S_interp_13C <- data.frame(
+  site = "SA",
+  depth = S_target_depths,
+  delta_13C = S_spline_13C(S_target_depths),
+  Type = "Interpolated (Target)"
+)
+```
+## Balmoos
+```{r}
+# Balmoos (BM): monotone Hermite spline interpolation across measured depths
+# (100, 200, 250, 300, 350, 400 cm) onto target depths (25 to 400 cm by 50 cm)
+B_measured_13C <- data.frame(
+  site = "BM",
+  depth = c(100, 200, 250, 300, 350, 400),
+  delta_13C = c(-25.25, -26.17, -28.54, -30.27, -29.07, -29.40)
+)
+
+B_spline_13C <- splinefun(
+  x = B_measured_13C$depth,
+  y = B_measured_13C$delta_13C,
+  method = "monoH.FC"
+)
+
+B_target_depths <- seq(25, 400, by = 50)
+B_interp_13C <- data.frame(
+  site = "BM",
+  depth = B_target_depths,
+  delta_13C = B_spline_13C(B_target_depths),
+  Type = "Interpolated (Target)"
+)
+```
+## Juchmoos
+```{r}
+# Juchmoos (JM): monotone Hermite spline interpolation across measured depths
+# (50, 100, 150, 200, 250, 350, 500, 550 cm) onto target depths (25 to 550 cm by 50 cm)
+J_measured_13C <- data.frame(
+  site = "JM",
+  depth = c(50, 100, 150, 200, 250, 350, 500, 550),
+  delta_13C = c(-30.01, -31.02, -25.23, -25.68, -25.60, -31.26, -30.40, -30.96)
+)
+
+J_spline_13C <- splinefun(
+  x = J_measured_13C$depth,
+  y = J_measured_13C$delta_13C,
+  method = "monoH.FC"
+)
+
+J_target_depths <- seq(25, 550, by = 50)
+J_interp_13C <- data.frame(
+  site = "JM",
+  depth = J_target_depths,
+  delta_13C = J_spline_13C(J_target_depths),
+  Type = "Interpolated (Target)"
+)
+```
