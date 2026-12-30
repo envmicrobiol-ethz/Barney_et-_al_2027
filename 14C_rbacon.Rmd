@@ -1,0 +1,69 @@
+---
+title: "14C"
+---
+
+```{r}
+library(readxl)
+library(rbacon)
+library(readr)
+
+## Based on rbacon package for 14C age models: [https://cran.r-universe.dev/articles/rbacon/rbacon.html]
+
+# Expected Bacon project directory inside the repository (holds one subfolder per core
+# with each core's input radiocarbon age-depth CSV, e.g., Salwideli_rbacon.csv; formatted according to rbacon)
+bacon_dir <- file.path("data", "Bacon_runs")
+```
+
+# Using rbacon for models
+
+```{r}
+# Runs Bayesian age-depth modeling for cores
+# acc.mean was determined based on input from model
+Bacon(core = "Salwideli_rbacon",   
+      coredir = bacon_dir,
+      acc.mean = 10,      
+      thick = 4,         
+      d.min = 50,    
+      d.max = 450,       
+      postbomb = 1,      
+      plot.pdf = FALSE)   
+
+Bacon(core = "Juchmoos_rbacon",  
+      coredir = bacon_dir,
+      acc.mean = 5,      
+      thick = 4,         
+      d.min = 50,         
+      d.max = 550,       
+      postbomb = 1,       
+      plot.pdf = FALSE)   
+
+Bacon(core = "Balmoos_rbacon",  
+      coredir = bacon_dir,
+      acc.mean = 20,      
+      thick = 4,         
+      d.min = 10,         
+      d.max = 450,       
+      postbomb = 1,       
+      plot.pdf = FALSE) 
+```
+
+# Reading age model outputs
+
+```{r}
+# Named Bacon age output tables (*_ages.txt) containing modeled depth and calibrated
+# age summaries (mean, median, and 95% confidence bounds in cal BP) for each core:
+S_age_model <- read.table(
+  file.path(bacon_dir, "Salwideli_rbacon", "Salwideli_rbacon_102_ages.txt"),
+  header = TRUE
+)
+
+J_age_model <- read.table(
+  file.path(bacon_dir, "Juchmoos_rbacon", "Juchmoos_rbacon_127_ages.txt"),
+  header = TRUE
+)
+
+B_age_model <- read.table(
+  file.path(bacon_dir, "Balmoos_rbacon", "Balmoos_rbacon_112_ages.txt"),
+  header = TRUE
+)
+```
